@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>国家机构判断小游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .rule-box {
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: left;
+            border-radius: 8px;
+        }
+
+        .rule-box h3 {
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+
+        .rule-box p {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .question-box {
+            background: #e3f2fd;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .question {
+            font-size: 24px;
+            color: #1976d2;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .description {
+            font-size: 16px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .yes-btn {
+            background: #4caf50;
+            color: white;
+        }
+
+        .yes-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .no-btn {
+            background: #f44336;
+            color: white;
+        }
+
+        .no-btn:hover {
+            background: #da190b;
+            transform: translateY(-2px);
+        }
+
+        .result {
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .correct {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .score {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .next-btn {
+            background: #007bff;
+            color: white;
+            padding: 12px 30px;
+            display: none;
+        }
+
+        .next-btn:hover {
+            background: #0056b3;
+        }
+
+        .restart-btn {
+            background: #6c757d;
+            color: white;
+            padding: 12px 30px;
+            display: none;
+        }
+
+        .restart-btn:hover {
+            background: #5a6268;
+        }
+
+        .progress {
+            background: #e0e0e0;
+            height: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: #4caf50;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🎯 国家机构判断小游戏</h1>
+        
+        <div class="rule-box">
+            <h3>📋 游戏规则</h3>
+            <p><strong>国家机构</strong>是国家机关的统称，宪法是确定国家机构的最高法律依据。学校、医院、邮局等单位不享有宪法规定的职权，不属于国家机构。</p>
+        </div>
+
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="score">
+            得分: <span id="score">0</span> / <span id="total">0</span>
+        </div>
+
+        <div class="question-box">
+            <div class="question" id="question">点击开始游戏</div>
+            <div class="description" id="description">准备好测试你的知识了吗？</div>
+        </div>
+
+        <div class="result" id="result"></div>
+
+        <div class="buttons" id="gameButtons">
+            <button class="yes-btn" id="yesBtn" onclick="checkAnswer(true)" disabled>✓ 是国家机构</button>
+            <button class="no-btn" id="noBtn" onclick="checkAnswer(false)" disabled>✗ 不是国家机构</button>
+        </div>
+
+        <button class="next-btn" id="nextBtn" onclick="nextQuestion()">下一题 →</button>
+        <button class="restart-btn" id="restartBtn" onclick="restartGame()">重新开始 🔄</button>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                name: "全国人民代表大会",
+                description: "最高国家权力机关，代表人民行使国家立法权",
+                isInstitution: true,
+                explanation: "全国人大是宪法规定的最高国家权力机关，属于国家机构。"
+            },
+            {
+                name: "国务院",
+                description: "中央人民政府，最高国家行政机关",
+                isInstitution: true,
+                explanation: "国务院是宪法规定的最高国家行政机关，属于国家机构。"
+            },
+            {
+                name: "最高人民法院",
+                description: "最高国家审判机关",
+                isInstitution: true,
+                explanation: "最高人民法院是宪法规定的国家审判机关，属于国家机构。"
+            },
+            {
+                name: "学校",
+                description: "教育机构，负责教育教学工作",
+                isInstitution: false,
+                explanation: "学校是事业单位，主要从事教育工作，不享有宪法规定的国家职权，不属于国家机构。"
+            },
+            {
+                name: "医院",
+                description: "医疗机构，提供医疗服务",
+                isInstitution: false,
+                explanation: "医院是事业单位，主要从事医疗服务工作，不享有宪法规定的国家职权，不属于国家机构。"
+            },
+            {
+                name: "国家主席",
+                description: "中华人民共和国的国家元首",
+                isInstitution: true,
+                explanation: "国家主席是宪法规定的国家元首，代表中华人民共和国行使职权，属于国家机构。"
+            },
+            {
+                name: "邮局",
+                description: "提供邮政服务的单位",
+                isInstitution: false,
+                explanation: "邮局是企业单位，主要从事邮政服务工作，不享有宪法规定的国家职权，不属于国家机构。"
+            },
+            {
+                name: "中央军事委员会",
+                description: "全国武装力量的最高领导机关",
+                isInstitution: true,
+                explanation: "中央军委是宪法规定的最高军事领导机关，属于国家机构。"
+            },
+            {
+                name: "最高人民检察院",
+                description: "最高国家检察机关",
+                isInstitution: true,
+                explanation: "最高人民检察院是宪法规定的国家检察机关，属于国家机构。"
+            },
+            {
+                name: "银行",
+                description: "金融机构，提供金融服务",
+                isInstitution: false,
+                explanation: "银行是企业单位，主要从事金融服务工作，不享有宪法规定的国家职权，不属于国家机构。"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let total = 0;
+        let gameStarted = false;
+
+        function startGame() {
+            gameStarted = true;
+            document.getElementById('yesBtn').disabled = false;
+            document.getElementById('noBtn').disabled = false;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestion < questions.length) {
+                const question = questions[currentQuestion];
+                document.getElementById('question').textContent = question.name;
+                document.getElementById('description').textContent = question.description;
+                document.getElementById('result').style.display = 'none';
+                document.getElementById('nextBtn').style.display = 'none';
+                document.getElementById('yesBtn').disabled = false;
+                document.getElementById('noBtn').disabled = false;
+                
+                // 更新进度条
+                const progress = ((currentQuestion + 1) / questions.length) * 100;
+                document.getElementById('progressBar').style.width = progress + '%';
+            } else {
+                endGame();
+            }
+        }
+
+        function checkAnswer(answer) {
+            const question = questions[currentQuestion];
+            const resultDiv = document.getElementById('result');
+            
+            document.getElementById('yesBtn').disabled = true;
+            document.getElementById('noBtn').disabled = true;
+            
+            total++;
+            
+            if (answer === question.isInstitution) {
+                score++;
+                resultDiv.className = 'result correct';
+                resultDiv.innerHTML = `✓ 正确！${question.explanation}`;
+            } else {
+                resultDiv.className = 'result incorrect';
+                resultDiv.innerHTML = `✗ 错误！${question.explanation}`;
+            }
+            
+            resultDiv.style.display = 'block';
+            document.getElementById('score').textContent = score;
+            document.getElementById('total').textContent = total;
+            
+            if (currentQuestion < questions.length - 1) {
+                document.getElementById('nextBtn').style.display = 'inline-block';
+            } else {
+                document.getElementById('restartBtn').style.display = 'inline-block';
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            showQuestion();
+        }
+
+        function endGame() {
+            document.getElementById('question').textContent = '游戏结束！';
+            document.getElementById('description').textContent = `你答对了 ${score} 道题，总共 ${total} 道题`;
+            document.getElementById('gameButtons').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('restartBtn').style.display = 'inline-block';
+            document.getElementById('progressBar').style.width = '100%';
+        }
+
+        function restartGame() {
+            currentQuestion = 0;
+            score = 0;
+            total = 0;
+            gameStarted = false;
+            document.getElementById('score').textContent = '0';
+            document.getElementById('total').textContent = '0';
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('gameButtons').style.display = 'flex';
+            document.getElementById('restartBtn').style.display = 'none';
+            document.getElementById('question').textContent = '点击开始游戏';
+            document.getElementById('description').textContent = '准备好测试你的知识了吗？';
+            document.getElementById('yesBtn').disabled = true;
+            document.getElementById('noBtn').disabled = true;
+            startGame();
+        }
+
+        // 页面加载完成后自动开始游戏
+        window.onload = function() {
+            startGame();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中央与地方机构对比图表</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #2c3e50, #3498db);
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .comparison-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            padding: 40px;
+        }
+
+        .institution-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .institution-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #ff6b6b, #ee5a24);
+        }
+
+        .institution-card.central::before {
+            background: linear-gradient(90deg, #4834d4, #686de0);
+        }
+
+        .institution-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .card-title {
+            font-size: 2em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .central .card-title {
+            color: #4834d4;
+        }
+
+        .local .card-title {
+            color: #ee5a24;
+        }
+
+        .institution-item {
+            background: white;
+            margin: 15px 0;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .central .institution-item {
+            border-left-color: #4834d4;
+        }
+
+        .local .institution-item {
+            border-left-color: #ee5a24;
+        }
+
+        .institution-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .institution-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .institution-desc {
+            color: #7f8c8d;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        .comparison-table {
+            margin: 40px;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .table-title {
+            background: linear-gradient(45deg, #34495e, #2c3e50);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #2c3e50;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .central-cell {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: bold;
+        }
+
+        .local-cell {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            font-weight: bold;
+        }
+
+        .interactive-btn {
+            background: linear-gradient(45deg, #4834d4, #686de0);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(72, 52, 212, 0.3);
+        }
+
+        .interactive-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(72, 52, 212, 0.4);
+        }
+
+        .interactive-btn.local-btn {
+            background: linear-gradient(45deg, #ee5a24, #f0932b);
+            box-shadow: 0 5px 15px rgba(238, 90, 36, 0.3);
+        }
+
+        .interactive-btn.local-btn:hover {
+            box-shadow: 0 8px 25px rgba(238, 90, 36, 0.4);
+        }
+
+        .button-container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .highlight {
+            animation: highlight 1s ease-in-out;
+        }
+
+        @keyframes highlight {
+            0% { background-color: yellow; }
+            100% { background-color: transparent; }
+        }
+
+        @media (max-width: 768px) {
+            .comparison-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .comparison-table {
+                margin: 20px;
+            }
+            
+            th, td {
+                padding: 10px;
+                font-size: 0.9em;
+            }
+        }
+
+        .footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏛️ 中央与地方机构对比</h1>
+            <p>了解中国国家机构的组织架构与职责分工</p>
+        </div>
+
+        <div class="comparison-container">
+            <div class="institution-card central">
+                <div class="card-title">🏛️ 中央机构</div>
+                
+                <div class="institution-item" onclick="highlightItem(this)">
+                    <div class="institution-name">全国人民代表大会</div>
+                    <div class="institution-desc">最高国家权力机关，行使国家立法权</div>
+                </div>
+
+                <div class="institution-item" onclick="highlightItem(this)">
+                    <div class="institution-name">中华人民共和国主席</div>
+                    <div class="institution-desc">国家元首，代表中华人民共和国</div>
+                </div>
+
+                <div class="institution-item" onclick="highlightItem(this)">
+                    <div class="institution-name">国务院</div>
+                    <div class="institution-desc">最高国家行政机关，即中央人民政府</div>
+                </div>
+
+                <div class="institution-item" onclick="highlightItem(this)">
+                    <div class="institution-name">中央军事委员会</div>
+                    <div class="institution-desc">最高军事领导机构，领导全国武装力量</div>
+                </div>
+
+                <div class="institution-item" onclick="highlightItem(this)">
+                    <div class="institution-name">最高人民法院</div>
+                    <div class="institution-desc">最高审判机关，监督地方各级人民法院</div>
+                </div>
+
+                <div class="institution-item" onclick="highlightItem(this)">
+                    <div class="institution-name">最高人民检察院</div>
+                    <div class="institution-desc">最高检察机关，领导地方各级人民检察院</div>
+                </div>
+            </div>
+
+            <div class="institution-card local">
+                <div class="card-title">🏘️ 地方机构</div>
+                
+                <div class="institution-item" onclick="highlightItem(this)">
+                    <div class="institution-name">地方各级人民代表大会</div>
+                    <div class="institution-desc">地方国家权力机关，行使地方立法权</div>
+                </div>
+
+                <div class="institution-item" onclick="highlightItem(this)">
+                    <div class="institution-name">地方各级人民政府</div>
+                    <div class="institution-desc">地方国家行政机关，管理本行政区域</div>
+                </div>
+
+                <div class="institution-item" onclick="highlightItem(this)">
+                    <div class="institution-name">地方各级人民法院</div>
+                    <div class="institution-desc">地方审判机关，负责地方案件审理</div>
+                </div>
+
+                <div class="institution-item" onclick="highlightItem(this)">
+                    <div class="institution-name">地方各级人民检察院</div>
+                    <div class="institution-desc">地方检察机关，负责地方法律监督</div>
+                </div>
+
+                <div class="institution-item" onclick="highlightItem(this)">
+                    <div class="institution-name">民族自治地方自治机关</div>
+                    <div class="institution-desc">自治区、州、县的人民代表大会和人民政府</div>
+                </div>
+
+                <div class="institution-item" onclick="highlightItem(this)">
+                    <div class="institution-name">特别行政区机关</div>
+                    <div class="institution-desc">香港、澳门特别行政区的行政管理机关</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="button-container">
+            <button class="interactive-btn" onclick="showCentralDetails()">显示中央机构详情</button>
+            <button class="interactive-btn local-btn" onclick="showLocalDetails()">显示地方机构详情</button>
+            <button class="interactive-btn" onclick="showComparison()">显示对比分析</button>
+        </div>
+
+        <div class="comparison-table">
+            <div class="table-title">📊 中央与地方机构对比分析表</div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>对比维度</th>
+                            <th class="central-cell">中央机构</th>
+                            <th class="local-cell">地方机构</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>权力范围</strong></td>
+                            <td>全国性事务，统一领导</td>
+                            <td>本行政区域内事务，相对独立</td>
+                        </tr>
+                        <tr>
+                            <td><strong>法律地位</strong></td>
+                            <td>最高国家权力机关</td>
+                            <td>地方国家权力机关</td>
+                        </tr>
+                        <tr>
+                            <td><strong>主要职责</strong></td>
+                            <td>制定法律、政策，统一领导</td>
+                            <td>执行法律、政策，地方管理</td>
+                        </tr>
+                        <tr>
+                            <td><strong>组织体系</strong></td>
+                            <td>全国人大、国务院、最高法、最高检</td>
+                            <td>省、市、县、乡四级机构</td>
+                        </tr>
+                        <tr>
+                            <td><strong>人员产生</strong></td>
+                            <td>全国人大选举或决定</td>
+                            <td>本级人大选举或任命</td>
+                        </tr>
+                        <tr>
+                            <td><strong>监督关系</strong></td>
+                            <td>监督地方机构工作</td>
+                            <td>接受中央机构监督</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© 2024 国家机构教育系统 | 让学习更有趣，让知识更易懂</p>
+        </div>
+    </div>
+
+    <script>
+        function highlightItem(item) {
+            // 移除所有高亮
+            document.querySelectorAll('.institution-item').forEach(el => {
+                el.classList.remove('highlight');
+            });
+            
+            // 添加高亮效果
+            item.classList.add('highlight');
+            
+            // 显示详细信息
+            const name = item.querySelector('.institution-name').textContent;
+            const desc = item.querySelector('.institution-desc').textContent;
+            
+            // 创建提示框
+            const tooltip = document.createElement('div');
+            tooltip.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(0,0,0,0.9);
+                color: white;
+                padding: 20px;
+                border-radius: 10px;
+                z-index: 1000;
+                max-width: 300px;
+                text-align: center;
+                animation: fadeIn 0.3s ease;
+            `;
+            tooltip.innerHTML = `
+                <h3 style="margin-bottom: 10px; color: #3498db;">${name}</h3>
+                <p style="margin: 0; line-height: 1.5;">${desc}</p>
+                <button onclick="this.parentElement.remove()" style="
+                    margin-top: 15px;
+                    padding: 8px 16px;
+                    background: #3498db;
+                    color: white;
+                    border: none;
+                    border-radius: 5px;
+                    cursor: pointer;
+                ">关闭</button>
+            `;
+            
+            document.body.appendChild(tooltip);
+            
+            // 3秒后自动移除
+            setTimeout(() => {
+                if (tooltip.parentElement) {
+                    tooltip.remove();
+                }
+            }, 3000);
+        }
+
+        function showCentralDetails() {
+            const centralItems = document.querySelectorAll('.central .institution-item');
+            centralItems.forEach((item, index) => {
+                setTimeout(() => {
+                    item.style.transform = 'scale(1.05)';
+                    item.style.boxShadow = '0 10px 30px rgba(72, 52, 212, 0.3)';
+                    setTimeout(() => {
+                        item.style.transform = 'scale(1)';
+                        item.style.boxShadow = '0 5px 15px rgba(0,0,0,0.1)';
+                    }, 500);
+                }, index * 100);
+            });
+        }
+
+        function showLocalDetails() {
+            const localItems = document.querySelectorAll('.local .institution-item');
+            localItems.forEach((item, index) => {
+                setTimeout(() => {
+                    item.style.transform = 'scale(1.05)';
+                    item.style.boxShadow = '0 10px 30px rgba(238, 90, 36, 0.3)';
+                    setTimeout(() => {
+                        item.style.transform = 'scale(1)';
+                        item.style.boxShadow = '0 5px 15px rgba(0,0,0,0.1)';
+                    }, 500);
+                }, index * 100);
+            });
+        }
+
+        function showComparison() {
+            const table = document.querySelector('.comparison-table');
+            table.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            // 高亮表格
+            table.style.animation = 'highlight 2s ease-in-out';
+            setTimeout(() => {
+                table.style.animation = '';
+            }, 2000);
+        }
+
+        // 添加CSS动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+                to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // 页面加载动画
+        window.addEventListener('load', () => {
+            const cards = document.querySelectorAll('.institution-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(50px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.6s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 200);
+            });
+        });
+    </script>
+</body>
+</html>

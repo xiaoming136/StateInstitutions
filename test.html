@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>国家机构有哪些 · 在线测试</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",SimSun,sans-serif;background:#f5f7fa;color:#333;margin:0;padding:0}
+  .container{max-width:800px;margin:0 auto;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.1);border-radius:6px;padding:30px 40px 60px}
+  h1{text-align:center;margin-bottom:30px;font-size:26px}
+  h2{font-size:20px;margin:30px 0 15px;border-left:4px solid #0d7bff;padding-left:10px}
+  .question{margin-bottom:18px;line-height:1.8}
+  .question div{margin-left:22px}
+  .question input[type=radio],.question input[type=checkbox]{margin-right:8px}
+  .line-box{display:flex;align-items:center;margin-bottom:10px}
+  .line-box select{margin-left:10px;padding:4px 8px}
+  .btn-area{text-align:center;margin-top:40px}
+  button{padding:10px 28px;font-size:16px;border:none;border-radius:4px;cursor:pointer}
+  #submitBtn{background:#0d7bff;color:#fff}
+  #submitBtn:hover{background:#0b6de8}
+  #resetBtn{background:#f2f3f5;color:#333;margin-left:15px}
+  #resultArea{margin-top:30px;display:none}
+  .wrong{color:#e60012;font-weight:700}
+  .correct{color:#00b578}
+  .ans-show{background:#f2f3f5;padding:12px 15px;border-radius:4px;margin-top:10px;font-size:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>《国家机构有哪些》在线测试卷</h1>
+
+  <!-- 单选 -->
+  <h2>一、单项选择（每题3分，共30分）</h2>
+  <div id="singleChoice"></div>
+
+  <!-- 判断 -->
+  <h2>二、判断题（每题2分，共10分）</h2>
+  <div id="trueFalse"></div>
+
+  <!-- 连线 -->
+  <h2>三、连线题（每线2分，共10分）</h2>
+  <div id="lineMatch"></div>
+
+  <!-- 情境 -->
+  <h2>四、情境辨析（每题4分，共20分）</h2>
+  <div id="scenario"></div>
+
+  <div class="btn-area">
+    <button id="submitBtn">交卷</button>
+    <button id="resetBtn">重做</button>
+  </div>
+
+  <div id="resultArea"></div>
+</div>
+
+<script>
+/* ======== 题库 ======== */
+const singleQuiz = [
+  {q:"宪法规定，我国的最高国家权力机关是（ ）。",o:["A. 国务院","B. 全国人民代表大会","C. 最高人民法院","D. 国家监察委员会"],a:"B"},
+  {q:"全国人民代表大会每届任期（ ）年。",o:["A. 3","B. 4","C. 5","D. 6"],a:"C"},
+  {q:"下列属于地方国家权力机关的是（ ）。",o:["A. 北京市人民政府","B. 海淀区人民法院","C. 海淀区人民代表大会","D. 国家监察委员会"],a:"C"},
+  {q:"宪法赋予国务院的职权不包括（ ）。",o:["A. 编制国家预算","B. 制定行政法规","C. 审判刑事案件","D. 领导全国政务"],a:"C"},
+  {q:"国家监察委员会对所有行使公权力的公职人员进行（ ）。",o:["A. 审判","B. 监察","C. 起诉","D. 辩护"],a:"B"},
+  {q:"“小法官”游戏中，小明判案的法律依据最终必须回到（ ）。",o:["A. 宪法","B. 校规","C. 班级公约","D. 网络热搜"],a:"A"},
+  {q:"我国实行的人民代表大会制度表明，国家的一切权力属于（ ）。",o:["A. 政府","B. 人大代表","C. 人民","D. 政党"],a:"C"},
+  {q:"下列日常行为中，属于行政机关行使职权的是（ ）。",o:["A. 法院开庭审理案件","B. 派出所给新生办理身份证","C. 检察院提起公诉","D. 人大审议预算报告"],a:"B"},
+  {q:"宪法第57条明确规定，中华人民共和国最高国家权力机关是（ ）。",o:["A. 全国人大常委会","B. 全国人民代表大会","C. 国务院","D. 中央军事委员会"],a:"B"},
+  {q:"“双MOOC”设计中，MOOC2的核心任务是（ ）。",o:["A. 建立知识框架","B. 游戏化巩固与迁移应用","C. 观看宪法原文","D. 在线考试排名"],a:"B"}
+];
+const trueFalseQuiz = [
+  {q:"宪法条文可以用树状图的方式进行可视化呈现。",a:"T"},
+  {q:"地方各级人民法院只对同级人大负责，不需接受上级法院监督。",a:"F"},
+  {q:"监察委员会可以依法对法官进行监察。",a:"T"},
+  {q:"“我是小代表”游戏能够帮助学生体验人大立法过程。",a:"T"},
+  {q:"游戏化学习情境全部由教师预设，学生无法接触真实权力运行。",a:"F"}
+];
+const matchQuiz = {
+  left:["16. 全国人民代表大会","17. 国务院","18. 人民法院","19. 人民检察院","20. 国家监察委员会"],
+  right:["A. 审判刑事案件","B. 行使国家立法权","C. 监察所有公职人员","D. 领导国家行政工作","E. 对刑事案件提起公诉"],
+  map:{16:"B",17:"D",18:"A",19:"E",20:"C"}
+};
+const scenarioQuiz = [
+  {q:"21. 小红的爸爸因交通违章被交警罚款，这属于（ ）权。",a:"行政"},
+  {q:"22. 全国人大通过《未成年人保护法》修订案，属于（ ）权。",a:"立法"},
+  {q:"23. 某市监委对贪污的镇长进行调查，属于（ ）权。",a:"监察"},
+  {q:"24. 区法院判决一起盗窃案，属于（ ）权。",a:"审判"},
+  {q:"25. 市检察院对污染环境的企业提起公益诉讼，属于（ ）权。",a:"检察"}
+];
+
+/* ======== 渲染 ======== */
+function renderSingle(){
+  const box = document.getElementById('singleChoice');
+  singleQuiz.forEach((item,idx)=>{
+    const div = document.createElement('div');
+    div.className = 'question';
+    div.innerHTML = `<strong>${idx+1}. ${item.q}</strong>`;
+    item.o.forEach(opt=>{
+      const id = `s${idx}_${opt[0]}`;
+      div.innerHTML += `<div><input type="radio" name="s${idx}" id="${id}" value="${opt[0]}"><label for="${id}">${opt}</label></div>`;
+    });
+    box.appendChild(div);
+  });
+}
+function renderTrueFalse(){
+  const box = document.getElementById('trueFalse');
+  trueFalseQuiz.forEach((item,idx)=>{
+    const div = document.createElement('div');
+    div.className = 'question';
+    div.innerHTML = `<strong>${idx+11}. ${item.q}</strong>`;
+    div.innerHTML += `<div><input type="radio" name="t${idx}" id="t${idx}_T" value="T"><label for="t${idx}_T">正确</label></div>`;
+    div.innerHTML += `<div><input type="radio" name="t${idx}" id="t${idx}_F" value="F"><label for="t${idx}_F">错误</label></div>`;
+    box.appendChild(div);
+  });
+}
+function renderLine(){
+  const box = document.getElementById('lineMatch');
+  const left = matchQuiz.left, right = matchQuiz.right;
+  left.forEach((l,idx)=>{
+    const div = document.createElement('div');
+    div.className = 'line-box';
+    div.innerHTML = `<span>${l}</span><select id="m${idx+16}"><option value="">--请选择--</option>`;
+    right.forEach(r=>{
+      div.querySelector('select').innerHTML += `<option value="${r[0]}">${r}</option>`;
+    });
+    div.innerHTML += '</select>';
+    box.appendChild(div);
+  });
+}
+function renderScenario(){
+  const box = document.getElementById('scenario');
+  const opts = ["立法","行政","监察","审判","检察"];
+  scenarioQuiz.forEach((item,idx)=>{
+    const div = document.createElement('div');
+    div.className = 'question';
+    div.innerHTML = `<strong>${item.q}</strong>`;
+    div.innerHTML += `<div><select id="sc${idx}"><option value="">--请选择--</option>`;
+    opts.forEach(o=> div.querySelector('select').innerHTML += `<option value="${o}">${o}</option>`);
+    div.innerHTML += '</select></div>';
+    box.appendChild(div);
+  });
+}
+
+/* ======== 判分 ======== */
+function check(){
+  let score = 0, detail = [];
+
+  // 单选
+  singleQuiz.forEach((item,idx)=>{
+    const sel = document.querySelector(`input[name="s${idx}"]:checked`);
+    const ok = sel && sel.value === item.a;
+    if(ok) score += 3;
+    detail.push({no:idx+1, type:'单选', user:sel?sel.value:'', ans:item.a, ok});
+  });
+
+  // 判断
+  trueFalseQuiz.forEach((item,idx)=>{
+    const sel = document.querySelector(`input[name="t${idx}"]:checked`);
+    const ok = sel && sel.value === item.a;
+    if(ok) score += 2;
+    detail.push({no:idx+11, type:'判断', user:sel?sel.value:'', ans:item.a, ok});
+  });
+
+  // 连线
+  matchQuiz.left.forEach((_,idx)=>{
+    const key = 16+idx;
+    const sel = document.getElementById(`m${key}`).value;
+    const ok = sel === matchQuiz.map[key];
+    if(ok) score += 2;
+    detail.push({no:key, type:'连线', user:sel, ans:matchQuiz.map[key], ok});
+  });
+
+  // 情境
+  scenarioQuiz.forEach((item,idx)=>{
+    const sel = document.getElementById(`sc${idx}`).value;
+    const ok = sel === item.a;
+    if(ok) score += 4;
+    detail.push({no:21+idx, type:'情境', user:sel, ans:item.a, ok});
+  });
+
+  // 展示
+  showResult(score, detail);
+}
+
+function showResult(score, detail){
+  const box = document.getElementById('resultArea');
+  box.style.display = 'block';
+  box.innerHTML = `<h2>得分：<span class="${score>=60?'correct':'wrong'}">${score}</span> / 70 分</h2>`;
+  let html = '<div class="ans-show"><strong>逐题对照：</strong><br>';
+  detail.forEach(d=>{
+    html += `${d.no}. 【${d.type}】 你的答案：<span class="${d.ok?'correct':'wrong'}">${d.user||'未答'}</span> | 正确答案：${d.ans} ${d.ok?'✓':'✗'}<br>`;
+  });
+  box.innerHTML += html + '</div>';
+  window.scrollTo({top:box.offsetTop-20, behavior:'smooth'});
+}
+
+/* ======== 初始化 & 事件 ======== */
+window.onload = function(){
+  renderSingle();
+  renderTrueFalse();
+  renderLine();
+  renderScenario();
+  document.getElementById('submitBtn').onclick = check;
+  document.getElementById('resetBtn').onclick = ()=> location.reload();
+};
+</script>
+</body>
+</html>

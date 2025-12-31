@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我是小法官 - 角色扮演游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .courtroom {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .court-header {
+            background: #8b4513;
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .court-header::before {
+            content: "⚖";
+            font-size: 40px;
+            position: absolute;
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .court-subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .case-info {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .case-title {
+            font-size: 20px;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .case-details {
+            color: #555;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+
+        .evidence-section {
+            background: #e8f4f8;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .evidence-title {
+            font-size: 18px;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .evidence-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .evidence-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .evidence-item:hover {
+            border-color: #3498db;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .evidence-item.selected {
+            border-color: #27ae60;
+            background: #d4edda;
+        }
+
+        .evidence-item.rejected {
+            border-color: #e74c3c;
+            background: #f8d7da;
+        }
+
+        .evidence-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .evidence-name {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .evidence-desc {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .verdict-section {
+            background: #fff3e0;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .verdict-title {
+            font-size: 18px;
+            color: #f57c00;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .verdict-options {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .verdict-btn {
+            padding: 15px 30px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+
+        .verdict-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .verdict-btn.guilty {
+            border-color: #e74c3c;
+            color: #e74c3c;
+        }
+
+        .verdict-btn.guilty:hover,
+        .verdict-btn.guilty.selected {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .verdict-btn.not-guilty {
+            border-color: #27ae60;
+            color: #27ae60;
+        }
+
+        .verdict-btn.not-guilty:hover,
+        .verdict-btn.not-guilty.selected {
+            background: #27ae60;
+            color: white;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .action-btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn {
+            background: #3498db;
+            color: white;
+        }
+
+        .submit-btn:hover {
+            background: #2980b9;
+        }
+
+        .submit-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .result-panel {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+            text-align: left;
+        }
+
+        .result-panel.error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        .result-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .judge-badge {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            background: #f39c12;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="courtroom">
+        <div class="court-header">
+            <div class="judge-badge">👨‍⚖️ 小法官</div>
+            <h1>⚖ 人民法院模拟法庭</h1>
+            <div class="court-subtitle">体验法官如何依法行使审判权</div>
+        </div>
+
+        <div class="case-info">
+            <div class="case-title">📋 案件：小明损坏公物纠纷案</div>
+            <div class="case-details">
+                <strong>案情简介：</strong>六年级学生小明在课间休息时，与同学追逐打闹，不慎将教学楼走廊的玻璃窗打碎。
+                学校要求小明家长赔偿500元，但小明家长认为学校监管不力，拒绝全额赔偿。
+                双方协商无果，学校将小明家长告上法庭。
+            </div>
+        </div>
+
+        <div class="evidence-section">
+            <div class="evidence-title">📚 证据材料（点击选择有效证据）</div>
+            <div class="evidence-list" id="evidenceList">
+                <!-- 证据将通过JavaScript动态生成 -->
+            </div>
+        </div>
+
+        <div class="verdict-section">
+            <div class="verdict-title">⚖ 请做出你的判决</div>
+            <div class="verdict-options">
+                <button class="verdict-btn guilty" onclick="selectVerdict('guilty')">
+                    被告需承担赔偿责任
+                </button>
+                <button class="verdict-btn not-guilty" onclick="selectVerdict('not-guilty')">
+                    被告无需赔偿
+                </button>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="action-btn submit-btn" id="submitBtn" onclick="submitVerdict()" disabled>
+                宣判判决结果
+            </button>
+        </div>
+
+        <div class="result-panel" id="resultPanel">
+            <div class="result-title">📢 判决结果分析</div>
+            <div id="resultContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const evidenceData = [
+            {
+                id: 1,
+                name: "学校监控录像",
+                description: "显示小明追逐打闹并打碎玻璃的全过程",
+                icon: "📹",
+                valid: true,
+                weight: "strong"
+            },
+            {
+                id: 2,
+                name: "班主任证言",
+                description: "证明已多次提醒学生不要在走廊奔跑",
+                icon: "👩‍🏫",
+                valid: true,
+                weight: "medium"
+            },
+            {
+                id: 3,
+                name: "小明的辩解",
+                description: "称是同学推了他才撞到玻璃",
+                icon: "👦",
+                valid: true,
+                weight: "weak"
+            },
+            {
+                id: 4,
+                name: "窗户质量检测报告",
+                description: "证明窗户符合安全标准，无质量问题",
+                icon: "📋",
+                valid: true,
+                weight: "strong"
+            },
+            {
+                id: 5,
+                name: "天气预报记录",
+                description: "显示当天天气晴朗，无特殊状况",
+                icon: "🌤️",
+                valid: false,
+                weight: "none"
+            },
+            {
+                id: 6,
+                name: "其他学生证言",
+                description: "多名学生证实小明经常课间奔跑",
+                icon: "👥",
+                valid: true,
+                weight: "medium"
+            }
+        ];
+
+        let selectedEvidence = new Set();
+        let selectedVerdict = null;
+
+        function initializeEvidence() {
+            const evidenceList = document.getElementById('evidenceList');
+            evidenceList.innerHTML = '';
+            
+            evidenceData.forEach(evidence => {
+                const evidenceElement = document.createElement('div');
+                evidenceElement.className = 'evidence-item';
+                evidenceElement.onclick = () => toggleEvidence(evidence.id);
+                
+                evidenceElement.innerHTML = `
+                    <div class="evidence-icon">${evidence.icon}</div>
+                    <div class="evidence-name">${evidence.name}</div>
+                    <div class="evidence-desc">${evidence.description}</div>
+                `;
+                
+                evidenceList.appendChild(evidenceElement);
+            });
+        }
+
+        function toggleEvidence(id) {
+            const evidenceElement = document.querySelectorAll('.evidence-item')[id - 1];
+            
+            if (selectedEvidence.has(id)) {
+                selectedEvidence.delete(id);
+                evidenceElement.classList.remove('selected', 'rejected');
+            } else {
+                selectedEvidence.add(id);
+                const evidence = evidenceData.find(e => e.id === id);
+                if (evidence.valid) {
+                    evidenceElement.classList.add('selected');
+                } else {
+                    evidenceElement.classList.add('rejected');
+                }
+            }
+            
+            checkSubmitButton();
+        }
+
+        function selectVerdict(verdict) {
+            selectedVerdict = verdict;
+            
+            document.querySelectorAll('.verdict-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            if (verdict === 'guilty') {
+                document.querySelector('.verdict-btn.guilty').classList.add('selected');
+            } else {
+                document.querySelector('.verdict-btn.not-guilty').classList.add('selected');
+            }
+            
+            checkSubmitButton();
+        }
+
+        function checkSubmitButton() {
+            const submitBtn = document.getElementById('submitBtn');
+            if (selectedEvidence.size > 0 && selectedVerdict) {
+                submitBtn.disabled = false;
+            } else {
+                submitBtn.disabled = true;
+            }
+        }
+
+        function submitVerdict() {
+            const validEvidenceSelected = Array.from(selectedEvidence).filter(id => {
+                const evidence = evidenceData.find(e => e.id === id);
+                return evidence.valid;
+            }).length;
+            
+            const invalidEvidenceSelected = Array.from(selectedEvidence).filter(id => {
+                const evidence = evidenceData.find(e => e.id === id);
+                return !evidence.valid;
+            }).length;
+            
+            const resultPanel = document.getElementById('resultPanel');
+            const resultContent = document.getElementById('resultContent');
+            
+            let isCorrect = false;
+            let feedback = '';
+            
+            if (selectedVerdict === 'guilty' && validEvidenceSelected >= 3 && invalidEvidenceSelected === 0) {
+                isCorrect = true;
+                feedback = `
+                    <p><strong>✅ 优秀判决！</strong></p>
+                    <p>你正确地分析了案件事实，选择了关键证据，并做出了合理的判决。</p>
+                    <p><strong>法律依据：</strong>《民法典》规定，未成年人造成他人损害的，由监护人承担侵权责任。</p>
+                    <p><strong>证据分析：</strong>监控录像、窗户检测报告等关键证据充分证明了损害事实。</p>
+                    <p><strong>责任认定：</strong>小明的行为存在过错，其家长作为监护人应当承担赔偿责任。</p>
+                `;
+            } else if (selectedVerdict === 'not-guilty') {
+                feedback = `
+                    <p><strong>⚠️ 需要重新考虑</strong></p>
+                    <p>根据现有证据，小明确实造成了窗户损坏，应当承担相应的赔偿责任。</p>
+                    <p><strong>建议：</strong>仔细查看监控录像等关键证据，确认事实经过。</p>
+                    <p><strong>法律提示：</strong>法官要根据证据和法律做出公正判决，不能凭主观判断。</p>
+                `;
+            } else if (invalidEvidenceSelected > 0) {
+                feedback = `
+                    <p><strong>⚠️ 证据选择需要改进</strong></p>
+                    <p>你选择的部分证据与本案无关，法官需要筛选有效证据。</p>
+                    <p><strong>有效证据：</strong>监控录像、检测报告、证人证言等直接相关的材料。</p>
+                    <p><strong>无关证据：</strong>天气预报等与案件事实无关的信息。</p>
+                `;
+            } else {
+                feedback = `
+                    <p><strong>💡 还有提升空间</strong></p>
+                    <p>判决方向正确，但证据分析还可以更全面。</p>
+                    <p><strong>建议：</strong>选择更多关键证据来支撑你的判决，如监控录像、检测报告等。</p>
+                    <p><strong>法官职责：</strong>要综合考虑所有相关证据，确保判决公正合理。</p>
+                `;
+            }
+            
+            resultPanel.className = isCorrect ? 'result-panel' : 'result-panel error';
+            resultContent.innerHTML = feedback;
+            resultPanel.style.display = 'block';
+            
+            // 禁用提交按钮
+            document.getElementById('submitBtn').disabled = true;
+            
+            // 显示继续学习选项
+            setTimeout(() => {
+                if (confirm('是否继续体验其他司法机关的职能？')) {
+                    // 可以继续其他游戏或返回主菜单
+                }
+            }, 1000);
+        }
+
+        // 初始化游戏
+        initializeEvidence();
+    </script>
+</body>
+</html>

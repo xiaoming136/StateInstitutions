@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今天我当家 - 模拟政务大厅</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .government-hall {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .hall-header {
+            background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .hall-title {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .hall-subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .user-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .user-welcome {
+            font-size: 18px;
+            color: #2d3436;
+        }
+
+        .user-score {
+            background: #00b894;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 600px;
+        }
+
+        .department-menu {
+            background: #f1f3f4;
+            padding: 20px;
+            border-right: 1px solid #dee2e6;
+        }
+
+        .menu-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2d3436;
+            margin-bottom: 20px;
+        }
+
+        .department-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            text-align: center;
+        }
+
+        .department-item:hover {
+            border-color: #74b9ff;
+            transform: translateX(5px);
+        }
+
+        .department-item.active {
+            background: #74b9ff;
+            color: white;
+            border-color: #0984e3;
+        }
+
+        .department-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .department-name {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .service-area {
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .service-title {
+            font-size: 24px;
+            color: #2d3436;
+            margin-bottom: 20px;
+        }
+
+        .task-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .task-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #dee2e6;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .task-card:hover {
+            border-color: #74b9ff;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .task-card.completed {
+            background: #d4edda;
+            border-color: #27ae60;
+        }
+
+        .task-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .task-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2d3436;
+            margin-bottom: 8px;
+        }
+
+        .task-desc {
+            font-size: 14px;
+            color: #636e72;
+            line-height: 1.5;
+        }
+
+        .task-status {
+            margin-top: 10px;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .task-status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .task-status.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .processing-area {
+            background: #e8f4f8;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .processing-title {
+            font-size: 20px;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2d3436;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #74b9ff;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #74b9ff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0984e3;
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .completion-message {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 10px;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #27ae60;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="government-hall">
+        <div class="hall-header">
+            <h1 class="hall-title">🏛 政务服务中心</h1>
+            <div class="hall-subtitle">体验国家机构为民服务的职能</div>
+        </div>
+
+        <div class="user-info">
+            <div class="user-welcome">
+                👋 欢迎光临！我是今天的小管家
+            </div>
+            <div class="user-score">
+                完成进度: <span id="completionRate">0</span>%
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="department-menu">
+                <div class="menu-title">🏢 服务窗口</div>
+                <div class="department-item active" onclick="selectDepartment('police')">
+                    <span class="department-icon">👮‍♂️</span>
+                    <div class="department-name">公安机关</div>
+                </div>
+                <div class="department-item" onclick="selectDepartment('education')">
+                    <span class="department-icon">🎓</span>
+                    <div class="department-name">教育局</div>
+                </div>
+                <div class="department-item" onclick="selectDepartment('health')">
+                    <span class="department-icon">🏥</span>
+                    <div class="department-name">卫健局</div>
+                </div>
+                <div class="department-item" onclick="selectDepartment('tax')">
+                    <span class="department-icon">💰</span>
+                    <div class="department-name">税务局</div>
+                </div>
+                <div class="department-item" onclick="selectDepartment('social')">
+                    <span class="department-icon">🤝</span>
+                    <div class="department-name">民政局</div>
+                </div>
+            </div>
+
+            <div class="service-area">
+                <h2 class="service-title" id="serviceTitle">公安机关服务窗口</h2>
+                
+                <div class="task-list" id="taskList">
+                    <!-- 任务将通过JavaScript动态生成 -->
+                </div>
+
+                <div class="processing-area" id="processingArea">
+                    <div class="processing-title" id="processingTitle">办理业务</div>
+                    <div id="processingForm">
+                        <!-- 表单将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+
+                <div class="completion-message" id="completionMessage">
+                    <h3>🎉 恭喜你！</h3>
+                    <p>你已经成功体验了国家机构的为民服务职能！</p>
+                    <p>通过国家机构的高效服务，我们感受到了什么？</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const departments = {
+            police: {
+                name: "公安机关",
+                icon: "👮‍♂️",
+                tasks: [
+                    {
+                        id: "police1",
+                        name: "身份证办理",
+                        description: "为16周岁公民办理居民身份证",
+                        icon: "🆔",
+                        form: {
+                            fields: [
+                                { name: "姓名", type: "text", required: true },
+                                { name: "出生日期", type: "date", required: true },
+                                { name: "家庭住址", type: "text", required: true }
+                            ]
+                        }
+                    },
+                    {
+                        id: "police2",
+                        name: "户口迁移",
+                        description: "因购房办理户口迁移手续",
+                        icon: "🏠",
+                        form: {
+                            fields: [
+                                { name: "原户籍地址", type: "text", required: true },
+                                { name: "新住址", type: "text", required: true },
+                                { name: "迁移原因", type: "select", options: ["购房", "工作", "学习"], required: true }
+                            ]
+                        }
+                    }
+                ]
+            },
+            education: {
+                name: "教育局",
+                icon: "🎓",
+                tasks: [
+                    {
+                        id: "edu1",
+                        name: "学籍注册",
+                        description: "为小学一年级新生注册学籍",
+                        icon: "📚",
+                        form: {
+                            fields: [
+                                { name: "学生姓名", type: "text", required: true },
+                                { name: "家长姓名", type: "text", required: true },
+                                { name: "联系电话", type: "tel", required: true }
+                            ]
+                        }
+                    },
+                    {
+                        id: "edu2",
+                        name: "转学申请",
+                        description: "学生因家庭搬迁申请转学",
+                        icon: "🔄",
+                        form: {
+                            fields: [
+                                { name: "原学校", type: "text", required: true },
+                                { name: "新学校", type: "text", required: true },
+                                { name: "转学原因", type: "textarea", required: true }
+                            ]
+                        }
+                    }
+                ]
+            },
+            health: {
+                name: "卫健局",
+                icon: "🏥",
+                tasks: [
+                    {
+                        id: "health1",
+                        name: "疫苗接种登记",
+                        description: "为新生儿登记疫苗接种计划",
+                        icon: "💉",
+                        form: {
+                            fields: [
+                                { name: "儿童姓名", type: "text", required: true },
+                                { name: "出生日期", type: "date", required: true },
+                                { name: "家长姓名", type: "text", required: true }
+                            ]
+                        }
+                    },
+                    {
+                        id: "health2",
+                        name: "健康证办理",
+                        description: "为餐饮从业人员办理健康证明",
+                        icon: "📋",
+                        form: {
+                            fields: [
+                                { name: "从业人员姓名", type: "text", required: true },
+                                { name: "工作单位", type: "text", required: true },
+                                { name: "体检日期", type: "date", required: true }
+                            ]
+                        }
+                    }
+                ]
+            },
+            tax: {
+                name: "税务局",
+                icon: "💰",
+                tasks: [
+                    {
+                        id: "tax1",
+                        name: "税务登记",
+                        description: "为新开办企业办理税务登记",
+                        icon: "🏢",
+                        form: {
+                            fields: [
+                                { name: "企业名称", type: "text", required: true },
+                                { name: "法定代表人", type: "text", required: true },
+                                { name: "注册资本", type: "number", required: true }
+                            ]
+                        }
+                    },
+                    {
+                        id: "tax2",
+                        name: "个税申报",
+                        description: "为个人办理年度个税汇算清缴",
+                        icon: "📊",
+                        form: {
+                            fields: [
+                                { name: "申报人姓名", type: "text", required: true },
+                                { name: "年收入", type: "number", required: true },
+                                { name: "专项扣除", type: "number", required: true }
+                            ]
+                        }
+                    }
+                ]
+            },
+            social: {
+                name: "民政局",
+                icon: "🤝",
+                tasks: [
+                    {
+                        id: "social1",
+                        name: "结婚登记",
+                        description: "为新人办理结婚登记手续",
+                        icon: "💕",
+                        form: {
+                            fields: [
+                                { name: "男方姓名", type: "text", required: true },
+                                { name: "女方姓名", type: "text", required: true },
+                                { name: "登记日期", type: "date", required: true }
+                            ]
+                        }
+                    },
+                    {
+                        id: "social2",
+                        name: "低保申请",
+                        description: "为困难家庭申请最低生活保障",
+                        icon: "🛡️",
+                        form: {
+                            fields: [
+                                { name: "申请人姓名", type: "text", required: true },
+                                { name: "家庭人口", type: "number", required: true },
+                                { name: "月收入", type: "number", required: true }
+                            ]
+                        }
+                    }
+                ]
+            }
+        };
+
+        let currentDepartment = 'police';
+        let completedTasks = new Set();
+        let currentTask = null;
+
+        function selectDepartment(deptId) {
+            currentDepartment = deptId;
+            
+            // 更新菜单样式
+            document.querySelectorAll('.department-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.department-item').classList.add('active');
+            
+            // 更新服务区域
+            updateServiceArea();
+            
+            // 隐藏处理区域
+            document.getElementById('processingArea').style.display = 'none';
+        }
+
+        function updateServiceArea() {
+            const dept = departments[currentDepartment];
+            document.getElementById('serviceTitle').textContent = dept.name + '服务窗口';
+            
+            const taskList = document.getElementById('taskList');
+            taskList.innerHTML = '';
+            
+            dept.tasks.forEach(task => {
+                const taskElement = document.createElement('div');
+                taskElement.className = 'task-card' + (completedTasks.has(task.id) ? ' completed' : '');
+                taskElement.onclick = () => startTask(task);
+                
+                taskElement.innerHTML = `
+                    <span class="task-icon">${task.icon}</span>
+                    <div class="task-name">${task.name}</div>
+                    <div class="task-desc">${task.description}</div>
+                    <div class="task-status ${completedTasks.has(task.id) ? 'completed' : 'pending'}">
+                        ${completedTasks.has(task.id) ? '✓ 已完成' : '点击办理'}
+                    </div>
+                `;
+                
+                taskList.appendChild(taskElement);
+            });
+        }
+
+        function startTask(task) {
+            if (completedTasks.has(task.id)) {
+                alert('该业务已经办理完成！');
+                return;
+            }
+            
+            currentTask = task;
+            document.getElementById('processingTitle').textContent = task.name;
+            document.getElementById('processingArea').style.display = 'block';
+            
+            // 生成表单
+            const formHtml = generateForm(task.form);
+            document.getElementById('processingForm').innerHTML = formHtml;
+            
+            // 滚动到处理区域
+            document.getElementById('processingArea').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function generateForm(form) {
+            let html = '';
+            form.fields.forEach(field => {
+                html += `
+                    <div class="form-group">
+                        <label class="form-label">${field.name} ${field.required ? '*' : ''}</label>
+                `;
+                
+                if (field.type === 'select') {
+                    html += `<select class="form-input">`;
+                    field.options.forEach(option => {
+                        html += `<option value="${option}">${option}</option>`;
+                    });
+                    html += `</select>`;
+                } else if (field.type === 'textarea') {
+                    html += `<textarea class="form-input" rows="3"></textarea>`;
+                } else {
+                    html += `<input type="${field.type}" class="form-input" ${field.required ? 'required' : ''}>`;
+                }
+                
+                html += `</div>`;
+            });
+            
+            html += `
+                <div class="action-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="cancelTask()">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="submitTask()">提交申请</button>
+                </div>
+            `;
+            
+            return html;
+        }
+
+        function cancelTask() {
+            document.getElementById('processingArea').style.display = 'none';
+            currentTask = null;
+        }
+
+        function submitTask() {
+            if (!currentTask) return;
+            
+            // 简单验证
+            const inputs = document.querySelectorAll('.form-input');
+            let isValid = true;
+            
+            inputs.forEach(input => {
+                if (input.hasAttribute('required') && !input.value.trim()) {
+                    isValid = false;
+                }
+            });
+            
+            if (!isValid) {
+                alert('请填写所有必填项目！');
+                return;
+            }
+            
+            // 标记任务完成
+            completedTasks.add(currentTask.id);
+            
+            // 更新进度
+            updateProgress();
+            
+            // 显示成功消息
+            alert('✅ 业务办理成功！国家机构正在高效为您服务。');
+            
+            // 返回任务列表
+            cancelTask();
+            updateServiceArea();
+            
+            // 检查是否全部完成
+            checkCompletion();
+        }
+
+        function updateProgress() {
+            const totalTasks = Object.values(departments).reduce((sum, dept) => sum + dept.tasks.length, 0);
+            const completedCount = completedTasks.size;
+            const progress = Math.round((completedCount / totalTasks) * 100);
+            
+            document.getElementById('completionRate').textContent = progress;
+        }
+
+        function checkCompletion() {
+            const totalTasks = Object.values(departments).reduce((sum, dept) => sum + dept.tasks.length, 0);
+            
+            if (completedTasks.size === totalTasks) {
+                setTimeout(() => {
+                    document.getElementById('completionMessage').style.display = 'block';
+                    document.getElementById('completionMessage').scrollIntoView({ behavior: 'smooth' });
+                }, 500);
+            }
+        }
+
+        // 初始化
+        updateServiceArea();
+        updateProgress();
+    </script>
+</body>
+</html>
